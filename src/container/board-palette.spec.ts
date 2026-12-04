@@ -52,6 +52,22 @@ describe('BoardPalette', () => {
     expect(height).toBeCloseTo(2);
   });
 
+  it('wraps more than 5 choices into centred rows, the shorter one last', () => {
+    const { slots, height } = paletteLayout({ w: 10, h: 8 }, 9);
+    const rows = [...new Set(slots.map((s) => s.y))];
+    expect(rows.map((y) => +y.toFixed(2))).toEqual([8.7, 10.5]);
+    expect(slots.filter((s) => s.y === rows[0])).toHaveLength(5);
+    expect(slots.filter((s) => s.y === rows[1])).toHaveLength(4);
+    // Each row is centred on the board.
+    for (const y of rows) {
+      const row = slots.filter((s) => s.y === y);
+      const last = row[row.length - 1];
+      expect(row[0].x + last.x + last.size).toBeCloseTo(10);
+    }
+    expect(height).toBeCloseTo(0.7 + 2 * 1.3 + 0.5);
+    expect(paletteLayout({ w: 10, h: 8 }, 6).slots.filter((s) => s.y === 8.7)).toHaveLength(3);
+  });
+
   it('shows each choice by its label, and which one is picked', () => {
     expect(choices().map((c) => c.getAttribute('aria-label'))).toEqual(['One', 'Two']);
     expect(choices().map((c) => c.textContent!.trim())).toEqual(['One', 'Two']);
