@@ -56,6 +56,12 @@ export interface PuzzleGame<Params, State, Move> {
 
   // Puzzles
   generate(params: Params, random: RandomState): GeneratedPuzzle;
+  /**
+   * Whether generating at these settings can take long enough (around half
+   * a second or more on a phone) for the app to clear the board and show a
+   * spinner first. Most games never are.
+   */
+  slowToGenerate?(params: Params): boolean;
   /** Returns an error message, or null if the description is valid. */
   validateDescription(params: Params, description: string): string | null;
   newGame(params: Params, description: string): State;

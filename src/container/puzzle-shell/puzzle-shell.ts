@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { generating } from '../generating';
 import { PuzzleFireworks } from '../puzzle-fireworks/puzzle-fireworks';
 import { PuzzleSwitch } from '../puzzle-switch/puzzle-switch';
 import { ShellControls, SizeControls, formatTime } from '../shell-controls';
@@ -32,6 +33,8 @@ export class PuzzleShell {
   /** The player asked to go back (to the home or Challenges page). */
   readonly back = output<void>();
 
+  /** A slow puzzle is being made: the board is covered by a spinner. */
+  protected readonly generating = generating;
   protected readonly CUSTOM = CUSTOM;
   protected readonly CURRENT = CURRENT;
   protected readonly customOpen = signal(false);

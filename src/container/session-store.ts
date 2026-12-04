@@ -3,6 +3,7 @@ import { GameSession, SessionSnapshot } from '../engine/game-session';
 import { PuzzleGame } from '../engine/puzzle-game';
 import { paramsLabel } from './daily-store';
 import { CelebrationSize } from './puzzle-fireworks/puzzle-fireworks';
+import { generateShowingProgress } from './generating';
 import { FreePlayControls } from './shell-controls';
 import {
   readStored,
@@ -133,9 +134,10 @@ export class SessionStore<Params, State, Move> implements FreePlayControls {
     // Free play has no clock (timed play adds one).
   }
 
-  /** A new puzzle (with new parameters, if given). */
+  /** A new puzzle (with new parameters, if given), with a spinner first if it's slow to make. */
   private startGame(params?: Params): void {
-    this.change(() => this.session.newGame(params));
+    const slow = this.game.slowToGenerate?.(params ?? this.session.params) ?? false;
+    generateShowingProgress(slow, () => this.change(() => this.session.newGame(params)));
   }
 
   /** The size and difficulty last played on this device, if any and still valid. */
