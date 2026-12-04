@@ -15,6 +15,13 @@ The games are educational phone apps (Angular + Capacitor) built from
     collection's SHA-1 generator, so a seed gives the same puzzle as the
     original), `shuffle`, and new-seed creation
   - `algorithms/dsf.ts`: disjoint set forest (union-find), as in `dsf.c`
+  - `algorithms/matching.ts`: maximum bipartite matching, as in
+    `matching.c` (random or not, with its witness)
+  - `algorithms/latin.ts`: Latin squares, as in `latin.c`: the random
+    generator and the general solver (single candidates, sets, forcing
+    chains, guessing) that games add their own rules to (Towers, Keen,
+    Unequal, Singles). Checked against results recorded from the original
+    C code (`tools/c-reference/generate-fixtures.sh`, which needs gcc)
   - `puzzle-game.ts`: the interface every game implements
   - `game-session.ts`: new game, undo/redo, restart, solve, game IDs
   - `daily.ts`: daily puzzles at three levels: dates, the days that can be played, and the rule turning a date and level
