@@ -194,7 +194,7 @@ select {
  * shape, centred). Its container is a .board-area in the shell and the
  * tutorial.
  */
-.board-area > :not(.puzzle-well-done, puzzle-fireworks) {
+.board-area > :not(.puzzle-well-done, puzzle-fireworks, .puzzle-generating) {
   display: block;
   width: 100%;
   height: 100%;

@@ -3,6 +3,7 @@ import { DAILY_LEVELS, DAILY_LEVEL_KEYS } from '../engine/daily';
 import { GameSession, SessionSnapshot } from '../engine/game-session';
 import { PuzzleGame } from '../engine/puzzle-game';
 import { paramsLabel } from './daily-store';
+import { generateShowingProgress } from './generating';
 import { CelebrationSize } from './puzzle-fireworks/puzzle-fireworks';
 import { shareText } from './share';
 import { ClockControls } from './shell-controls';
@@ -322,10 +323,14 @@ export class ClockStore<Params, State, Move> implements ClockControls {
     );
   }
 
+  /** The next puzzle; the clock stays stopped while it's made (with a spinner, if slow). */
   private next(): void {
-    this.between = false;
-    this.change(() => this.session.newGame(this.nextParams()));
-    this.sync();
+    const params = this.nextParams();
+    generateShowingProgress(this.game.slowToGenerate?.(params) ?? false, () => {
+      this.between = false;
+      this.change(() => this.session.newGame(params));
+      this.sync();
+    });
   }
 
   private finish(): void {

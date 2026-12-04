@@ -3,6 +3,7 @@ import { GameSession, SessionSnapshot } from '../engine/game-session';
 import { PuzzleGame } from '../engine/puzzle-game';
 import { NEXT_PUZZLE_MS } from './clock-store';
 import { paramsLabel } from './daily-store';
+import { generateShowingProgress } from './generating';
 import { CelebrationSize } from './puzzle-fireworks/puzzle-fireworks';
 import { shareText } from './share';
 import { LadderControls, formatTime } from './shell-controls';
@@ -232,11 +233,15 @@ export class LadderStore<Params, State, Move> implements LadderControls {
     );
   }
 
+  /** The next rung; the clock stays stopped while it's made (with a spinner, if slow). */
   private next(): void {
-    this.between = false;
-    this.rung.update((r) => r + 1);
-    this.change(() => this.session.newGame(this.rungs[this.rung()]));
-    this.sync();
+    const params = this.rungs[this.rung() + 1];
+    generateShowingProgress(this.game.slowToGenerate?.(params) ?? false, () => {
+      this.between = false;
+      this.rung.update((r) => r + 1);
+      this.change(() => this.session.newGame(params));
+      this.sync();
+    });
   }
 
   /** The top: the last size solved. */
