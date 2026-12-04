@@ -23,6 +23,12 @@
       "name": "Unruly",
       "summary": "Make every square black or white: no three alike side by side, each row and column half and half.",
       "stores": { "android": "", "ios": "" }
+    },
+    {
+      "id": "towers",
+      "name": "Towers",
+      "summary": "Fill the grid with towers, each height once per row and column, so the clues count the towers seen.",
+      "stores": { "android": "", "ios": "" }
     }
   ]
 }
