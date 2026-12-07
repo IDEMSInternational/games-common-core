@@ -45,9 +45,9 @@ permissions:
 jobs:
   release:
     name: Build iOS and release to ${{ inputs.target }}
-    # App Store Connect requires the iOS 26 SDK (Xcode 26), the default on macos-26.
-    # Keep in step with open-app-builder-actions when Apple raises the requirement.
-    runs-on: macos-26
+    # App Store Connect requires the iOS 27 SDK (Xcode 27) from April 2027. When Apple raises it,
+    # update runs-on and xcode-version: https://github.com/actions/runner-images
+    runs-on: xcode-27
     timeout-minutes: 60
     # Starting a release on a branch cancels one already running there
     concurrency:
@@ -90,7 +90,7 @@ jobs:
       # Pin the major Xcode version so a runner image update can't silently change it
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26'
+          xcode-version: '27'
 
       # The game, at the commit the release was started on
       - uses: actions/checkout@v7
