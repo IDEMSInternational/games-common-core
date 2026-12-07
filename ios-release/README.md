@@ -152,6 +152,5 @@ first:
    game keeps the version the test uploaded and its next release goes above it.
 
 When Apple starts requiring a newer Xcode, change `runs-on` and `xcode-version`
-in the shared workflow, as
-[open-app-builder-actions](https://github.com/IDEMSInternational/open-app-builder-actions)
-does.
+in the shared workflow to a
+[runner image](https://github.com/actions/runner-images) that has it.
