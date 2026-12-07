@@ -45,9 +45,11 @@ permissions:
 jobs:
   release:
     name: Build iOS and release to ${{ inputs.target }}
-    # App Store Connect requires the iOS 26 SDK (Xcode 26), the default on macos-26.
+    # From April 2027 App Store Connect requires the iOS 27 SDK (Xcode 27, on the xcode-27 image).
+    # Apps built with it must use the UIScene life cycle or they don't launch on iOS 27:
+    # the games have it from Capacitor 8's iOS project (SceneDelegate.swift).
     # Keep in step with open-app-builder-actions when Apple raises the requirement.
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     # Starting a release on a branch cancels one already running there
     concurrency:
@@ -90,7 +92,7 @@ jobs:
       # Pin the major Xcode version so a runner image update can't silently change it
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26'
+          xcode-version: '27'
 
       # The game, at the commit the release was started on
       - uses: actions/checkout@v7
