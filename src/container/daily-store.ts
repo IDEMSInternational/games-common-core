@@ -2,7 +2,7 @@ import { Signal, WritableSignal, computed, signal } from '@angular/core';
 import { DAILY_LEVELS, DailyPuzzle, WEEKDAYS, localDay } from '../engine/daily';
 import { CelebrationSize } from './puzzle-fireworks/puzzle-fireworks';
 import { GameSession } from '../engine/game-session';
-import { PuzzleGame } from '../engine/puzzle-game';
+import { CustomField, PuzzleGame } from '../engine/puzzle-game';
 import { DailyRecords, DailyResult } from './daily-records';
 import { shareText } from './share';
 import { DailyControls, formatTime } from './shell-controls';
@@ -196,6 +196,15 @@ export class DailyStore<Params, State, Move> implements DailyControls {
 }
 
 /**
+ * A custom size as its settings give it: "10×12", or "9×9" for a game whose
+ * only setting is the side of a square (Towers).
+ */
+export function customSizeLabel(fields: readonly CustomField[]): string {
+  const values = fields.map((field) => field.value);
+  return (values.length === 1 ? [values[0], values[0]] : values).join('×');
+}
+
+/**
  * A puzzle's size (as named in the size menu, else its custom settings:
  * "7×9", or "9×9" for a game whose only setting is the side of a square)
  * and difficulty: "9×9", "10×12 Hard".
@@ -208,10 +217,9 @@ export function paramsLabel<Params, State, Move>(
   const atDifficulty = (p: Params) =>
     game.withDifficulty && difficulty !== undefined ? game.withDifficulty(p, difficulty) : p;
   const encoded = game.encodeParams(params);
-  const values = game.customFields(params).map((field) => field.value);
   const size =
     game.presets().find((p) => game.encodeParams(atDifficulty(p.params)) === encoded)?.name ??
-    (values.length === 1 ? [values[0], values[0]] : values).join('×');
+    customSizeLabel(game.customFields(params));
   return difficulty !== undefined && game.difficulties
     ? `${size} ${game.difficulties[difficulty]}`
     : size;

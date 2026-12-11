@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { customSizeLabel } from '../daily-store';
 import { generating } from '../generating';
 import { PuzzleFireworks } from '../puzzle-fireworks/puzzle-fireworks';
 import { PuzzleSwitch } from '../puzzle-switch/puzzle-switch';
@@ -57,12 +58,9 @@ export class PuzzleShell {
     }
   }
 
-  /** The custom puzzle's size, as the size menu shows it: "10×12". */
+  /** The custom puzzle's size, as the size menu shows it: "10×12", "9×9". */
   protected customSize(controls: SizeControls): string {
-    return controls
-      .customFields()
-      .map((field) => field.value)
-      .join('×');
+    return customSizeLabel(controls.customFields());
   }
 
   protected chooseDifficulty(event: Event): void {
