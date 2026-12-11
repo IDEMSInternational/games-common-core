@@ -1,3 +1,5 @@
+import { paramsLabel } from './daily-store';
+import { SampleParams, sampleGame } from './testing/sample-game';
 import { AppHarness, SAMPLE_PAGE } from './testing/app-harness';
 
 /** Friday 30 October 2026, 10am: daily puzzle #7 (Easy 6×6, Medium 7×7, Hard 10×10). */
@@ -226,5 +228,21 @@ describe('Daily puzzles', () => {
     vi.setSystemTime(new Date(2026, 9, 31, 0, 1));
     await app.open();
     expect(app.text('puzzle-home .what')).toBe('#8 · Saturday');
+  });
+});
+
+/** The size and difficulty shown for a puzzle (menu, mode bar, records). */
+describe('paramsLabel', () => {
+  const game = sampleGame(true);
+  const square = (n: number, difficulty = 0) => ({ w: n, h: n, difficulty });
+
+  it("uses the size menu's name, then the custom settings", () => {
+    expect(paramsLabel(game, square(9, 1))).toBe('9×9 Hard');
+    expect(paramsLabel(game, { w: 10, h: 12, difficulty: 0 })).toBe('10×12 Easy');
+  });
+
+  it('writes a square side out in full when it is the only custom setting', () => {
+    const sides = { ...game, customFields: (p: SampleParams) => game.customFields(p).slice(0, 1) };
+    expect(paramsLabel(sides, square(12, 1))).toBe('12×12 Hard');
   });
 });
