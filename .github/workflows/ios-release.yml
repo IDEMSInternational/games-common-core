@@ -45,9 +45,11 @@ permissions:
 jobs:
   release:
     name: Build iOS and release to ${{ inputs.target }}
-    # App Store Connect requires the iOS 27 SDK (Xcode 27) from April 2027. When Apple raises it,
-    # update runs-on and xcode-version: https://github.com/actions/runner-images
-    runs-on: xcode-27
+    # Xcode 26 on macos-26 for now: in December 2026, jobs on GitHub's xcode-27 runners were
+    # often cancelled after waiting 15 minutes for a runner. App Store Connect requires the
+    # iOS 27 SDK (Xcode 27) from April 2027, so move back to xcode-27 before then. When Apple
+    # raises it, update runs-on and xcode-version: https://github.com/actions/runner-images
+    runs-on: macos-26
     timeout-minutes: 60
     # Starting a release on a branch cancels one already running there
     concurrency:
@@ -90,7 +92,7 @@ jobs:
       # Pin the major Xcode version so a runner image update can't silently change it
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '27'
+          xcode-version: '26'
 
       # The game, at the commit the release was started on
       - uses: actions/checkout@v7
