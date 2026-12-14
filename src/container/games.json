@@ -29,6 +29,12 @@
       "name": "Towers",
       "summary": "Fill the grid with towers, each height once per row and column, so the clues count the towers seen.",
       "stores": { "android": "", "ios": "" }
+    },
+    {
+      "id": "tents",
+      "name": "Tents",
+      "summary": "Put a tent beside every tree, tents never touching, so each row and column has the tents it says.",
+      "stores": { "android": "", "ios": "" }
     }
   ]
 }
