@@ -33,7 +33,7 @@
     {
       "id": "tents",
       "name": "Tents",
-      "summary": "Give every tree a tent beside it, tents never touching, so each row and column has the tents its number says.",
+      "summary": "Put a tent beside every tree, tents never touching, so each row and column has the tents it says.",
       "stores": { "android": "", "ios": "" }
     }
   ]
