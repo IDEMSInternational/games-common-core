@@ -16,11 +16,15 @@ export interface PaletteChoice {
   readonly label: string;
 }
 
-/** A choice's square on the board, in squares: its top-left corner and side. */
+/**
+ * A choice's square on the board, in squares: its top-left corner and
+ * side, and how far round it a tap still picks it (half the gap).
+ */
 export interface PaletteSlot {
   readonly x: number;
   readonly y: number;
   readonly size: number;
+  readonly reach: number;
 }
 
 /**
@@ -32,35 +36,40 @@ const CHOICE = 0.13;
 const GAP = 0.05;
 const MARGIN = 0.07;
 
-/** The most choices that fit in a row at these sizes. */
-const PER_ROW = 5;
+/** The most of the board's width a row of choices takes. */
+const ROW = 0.96;
+/** A gap as a part of a choice's side, when the choices shrink to fit. */
+const SHRUNK_GAP = 0.25;
 
 /**
- * Where a palette of `count` choices goes under a board: centred rows,
- * as few as fit (one up to 5 choices, two up to 10, ...), as even as
- * possible with any shorter row last (e.g. 9 as 5 then 4); and how much
- * height it adds below the board (for the SVG's viewBox).
+ * Where a palette of `count` choices goes under a board: one centred row,
+ * the choices at their full size while they fit (up to 5), else smaller,
+ * so that the row spans the board; and how much height it adds below the
+ * board (for the SVG's viewBox). A tap picks a choice anywhere up to
+ * halfway to the next.
  */
 export function paletteLayout(
   board: Size,
   count: number,
 ): { slots: PaletteSlot[]; height: number } {
-  const size = CHOICE * board.w;
-  const gap = GAP * board.w;
-  const rows = Math.max(1, Math.ceil(count / PER_ROW));
-  const perRow = Math.ceil(count / rows);
+  const fits = count * CHOICE + (count - 1) * GAP <= ROW;
+  const size = fits
+    ? CHOICE * board.w
+    : Math.min(CHOICE, ROW / (count + SHRUNK_GAP * (count - 1))) * board.w;
+  const gap = fits ? GAP * board.w : SHRUNK_GAP * size;
   const top = board.h + MARGIN * board.w;
-  const slots = Array.from({ length: count }, (_, i) => {
-    const row = Math.floor(i / perRow);
-    const inRow = Math.min(perRow, count - row * perRow);
-    const left = (board.w - inRow * size - (inRow - 1) * gap) / 2;
-    return { x: left + (i % perRow) * (size + gap), y: top + row * (size + gap), size };
-  });
-  return { slots, height: MARGIN * board.w + rows * size + (rows - 1) * gap };
+  const left = (board.w - count * size - (count - 1) * gap) / 2;
+  const slots = Array.from({ length: count }, (_, i) => ({
+    x: left + i * (size + gap),
+    y: top,
+    size,
+    reach: gap / 2,
+  }));
+  return { slots, height: MARGIN * board.w + size };
 }
 
 /**
- * A palette under a game's board (an SVG group, in squares): rows of
+ * A palette under a game's board (an SVG group, in squares): a row of
  * choices, one of them picked, e.g. the colour a tap gives (Unruly) or a
  * number to enter. Picking happens on touch, without moving the board's
  * own gestures. Each choice is drawn by the game, in a 1 × 1 square, with
@@ -91,6 +100,13 @@ export function paletteLayout(
         (keydown.enter)="picked.set(item.choice.value)"
         (keydown.space)="picked.set(item.choice.value)"
       >
+        <svg:rect
+          class="reach"
+          [attr.x]="item.slot.x - item.slot.reach"
+          [attr.y]="item.slot.y - item.slot.reach"
+          [attr.width]="item.slot.size + 2 * item.slot.reach"
+          [attr.height]="item.slot.size + 2 * item.slot.reach"
+        />
         <svg:rect
           class="back"
           [attr.x]="item.slot.x"

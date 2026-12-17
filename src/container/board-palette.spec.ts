@@ -52,26 +52,38 @@ describe('BoardPalette', () => {
     expect(height).toBeCloseTo(2);
   });
 
-  it('wraps more than 5 choices into centred rows, the shorter one last', () => {
+  it('keeps more than 5 choices in one row, smaller, spanning the board', () => {
+    expect(paletteLayout({ w: 10, h: 8 }, 5).slots[0].size).toBeCloseTo(1.3); // still full size
     const { slots, height } = paletteLayout({ w: 10, h: 8 }, 9);
-    const rows = [...new Set(slots.map((s) => s.y))];
-    expect(rows.map((y) => +y.toFixed(2))).toEqual([8.7, 10.5]);
-    expect(slots.filter((s) => s.y === rows[0])).toHaveLength(5);
-    expect(slots.filter((s) => s.y === rows[1])).toHaveLength(4);
-    // Each row is centred on the board.
-    for (const y of rows) {
-      const row = slots.filter((s) => s.y === y);
-      const last = row[row.length - 1];
-      expect(row[0].x + last.x + last.size).toBeCloseTo(10);
+    expect(new Set(slots.map((s) => s.y))).toEqual(new Set([8.7]));
+    const size = slots[0].size;
+    expect(size).toBeLessThan(1.3);
+    const last = slots[8];
+    expect(slots[0].x + last.x + size).toBeCloseTo(10); // centred
+    expect(last.x + size - slots[0].x).toBeCloseTo(9.6); // 96% of the board's width
+    expect(height).toBeCloseTo(0.7 + size);
+  });
+
+  it('lets a tap pick a choice up to halfway to the next', () => {
+    for (const count of [2, 9]) {
+      const { slots } = paletteLayout({ w: 10, h: 8 }, count);
+      const [a, b] = slots;
+      expect(a.x + a.size + a.reach).toBeCloseTo(b.x - b.reach);
     }
-    expect(height).toBeCloseTo(0.7 + 2 * 1.3 + 0.5);
-    expect(paletteLayout({ w: 10, h: 8 }, 6).slots.filter((s) => s.y === 8.7)).toHaveLength(3);
   });
 
   it('shows each choice by its label, and which one is picked', () => {
     expect(choices().map((c) => c.getAttribute('aria-label'))).toEqual(['One', 'Two']);
     expect(choices().map((c) => c.textContent!.trim())).toEqual(['One', 'Two']);
     expect(choices().map((c) => c.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+  });
+
+  it('picks a choice touched in the gap beside it', async () => {
+    choices()[1]
+      .querySelector('.reach')!
+      .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await fixture.whenStable();
+    expect(host().picked()).toBe(2);
   });
 
   it('picks a choice on touch, without the board taking the touch', async () => {
