@@ -234,6 +234,14 @@ select {
   }
 }
 
+/* The square chosen first, whose number the palette under the board enters. */
+.board-selected {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.07;
+  pointer-events: none;
+}
+
 @keyframes board-hint-pulse {
   50% {
     opacity: 0.45;

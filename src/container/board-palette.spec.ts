@@ -12,6 +12,15 @@ const CHOICES: PaletteChoice[] = [
   template: `
     <svg (pointerdown)="boardTouched = true">
       <g boardPalette [board]="board" [choices]="choices" [(picked)]="picked" [hint]="hint()" />
+      <g
+        boardPalette
+        class="marked"
+        [board]="board"
+        [choices]="choices"
+        [(picked)]="picked"
+        [marked]="marked()"
+        (choose)="chosen.push($event)"
+      />
       <g boardPalette class="drawn" [board]="board" [choices]="choices" [(picked)]="picked">
         <ng-template let-choice>
           <svg:circle class="drawn" [attr.r]="choice.value / 10" />
@@ -25,6 +34,8 @@ class PaletteHost {
   readonly choices = CHOICES;
   readonly picked = signal(1);
   readonly hint = signal<number | null>(null);
+  readonly marked = signal<number[]>([2]);
+  readonly chosen: number[] = [];
   boardTouched = false;
 }
 
@@ -34,7 +45,7 @@ describe('BoardPalette', () => {
   const choices = () =>
     Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll(
-        'g[boardPalette]:not(.drawn) .choice',
+        'g[boardPalette]:not(.drawn):not(.marked) .choice',
       ),
     );
 
@@ -99,6 +110,22 @@ describe('BoardPalette', () => {
     host().hint.set(2);
     await fixture.whenStable();
     expect(choices().map((c) => !!c.querySelector('.board-hint'))).toEqual([false, true]);
+  });
+
+  it('marks the choices a square chosen first holds, and reports presses', async () => {
+    const marked = () =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('g.marked .choice'));
+    expect(marked().map((c) => c.getAttribute('role'))).toEqual(['button', 'button']);
+    expect(marked().map((c) => c.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    host().marked.set([1, 2]);
+    await fixture.whenStable();
+    expect(marked().map((c) => c.classList.contains('picked'))).toEqual([true, true]);
+
+    marked()[1].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    marked()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(host().chosen).toEqual([2, 1]);
+    expect(host().picked()).toBe(1); // left alone
+    expect(host().boardTouched).toBe(false);
   });
 
   it("draws each choice the game's way when it gives a template", () => {
