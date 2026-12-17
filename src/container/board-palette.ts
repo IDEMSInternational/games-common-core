@@ -7,6 +7,7 @@ import {
   contentChild,
   input,
   model,
+  output,
 } from '@angular/core';
 import { Size } from '../engine/geometry';
 
@@ -72,7 +73,12 @@ export function paletteLayout(
  * A palette under a game's board (an SVG group, in squares): a row of
  * choices, one of them picked, e.g. the colour a tap gives (Unruly) or a
  * number to enter. Picking happens on touch, without moving the board's
- * own gestures. Each choice is drawn by the game, in a 1 × 1 square, with
+ * own gestures.
+ *
+ * Or, given `marked`, a row of buttons for a square chosen first (as in
+ * Towers): the choices marked are the ones that square holds (several
+ * at once), and a press only reports the choice (`choose`), leaving
+ * `picked` alone. Each choice is drawn by the game, in a 1 × 1 square, with
  * an `ng-template` (its context is the choice); without one, its label is
  * written. Its look is `.board-palette` in theme.scss. Shared by every
  * game's board:
@@ -86,19 +92,20 @@ export function paletteLayout(
 @Component({
   selector: 'g[boardPalette]',
   imports: [NgTemplateOutlet],
-  host: { class: 'board-palette', role: 'radiogroup' },
+  host: { class: 'board-palette', '[attr.role]': "marked() ? 'group' : 'radiogroup'" },
   template: `
     @for (item of items(); track item.choice.value) {
       <svg:g
         class="choice"
-        role="radio"
         tabindex="0"
-        [class.picked]="item.choice.value === picked()"
-        [attr.aria-checked]="item.choice.value === picked()"
+        [attr.role]="marked() ? 'button' : 'radio'"
+        [class.picked]="isOn(item.choice.value)"
+        [attr.aria-checked]="marked() ? null : isOn(item.choice.value)"
+        [attr.aria-pressed]="marked() ? isOn(item.choice.value) : null"
         [attr.aria-label]="item.choice.label"
         (pointerdown)="pick($event, item.choice.value)"
-        (keydown.enter)="picked.set(item.choice.value)"
-        (keydown.space)="picked.set(item.choice.value)"
+        (keydown.enter)="choosing(item.choice.value)"
+        (keydown.space)="choosing(item.choice.value)"
       >
         <svg:rect
           class="reach"
@@ -147,6 +154,13 @@ export class BoardPalette {
   readonly choices = input.required<readonly PaletteChoice[]>();
   /** The value of the choice picked. */
   readonly picked = model.required<number>();
+  /**
+   * The choices to show as on instead of the picked one, e.g. the numbers
+   * in the square chosen first; null to pick a choice as usual.
+   */
+  readonly marked = input<readonly number[] | null>(null);
+  /** A choice pressed (picked, or for the square chosen first). */
+  readonly choose = output<number>();
   /** A choice to point out (the tutorial), or null. */
   readonly hint = input<number | null>(null);
 
@@ -158,10 +172,22 @@ export class BoardPalette {
     return this.choices().map((choice, i) => ({ choice, slot: slots[i] }));
   });
 
+  /** Whether a choice shows as on: picked, or marked. */
+  protected isOn(value: number): boolean {
+    const marked = this.marked();
+    return marked ? marked.includes(value) : value === this.picked();
+  }
+
   /** Picks a choice; the touch stays with the palette, not the board's gestures. */
   protected pick(event: PointerEvent, value: number): void {
     event.stopPropagation();
     event.preventDefault();
-    this.picked.set(value);
+    this.choosing(value);
+  }
+
+  /** A choice pressed: picked (unless the palette is for a square chosen first), and reported. */
+  protected choosing(value: number): void {
+    if (!this.marked()) this.picked.set(value);
+    this.choose.emit(value);
   }
 }

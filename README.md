@@ -114,7 +114,9 @@ The games are educational phone apps (Angular + Capacitor) built from
     or showing a drag or swipe (the same speed in every game), and the
     pill-shaped labels placed by `board-label.ts`
   - `board-palette.ts`: a row of choices under a game's board
-    (`<g boardPalette>`), e.g. Unruly's colours or Towers' heights
+    (`<g boardPalette>`), e.g. Unruly's colours or Towers' heights: one
+    picked, or entered into a square chosen first (outlined with
+    `.board-selected`), showing what that square holds
   - `board-notes.ts`: where a square's possibilities and hypothesis entry
     go (drawn with `.board-possibility` and `.board-hypothesis`)
   - `board-label.ts`, `first-run.ts`, `stored-setting.ts`: label
