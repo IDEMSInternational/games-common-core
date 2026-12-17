@@ -1,0 +1,26 @@
+@if (offerPossibilities()) {
+  <div class="row">
+    <puzzle-switch
+      class="possibilities"
+      [checked]="possibilities()"
+      (checkedChange)="setPossibilities($event)"
+      [description]="possibilitiesDescription()"
+    >
+      Possibilities
+    </puzzle-switch>
+  </div>
+}
+<div class="row">
+  <puzzle-switch
+    class="thinking"
+    [checked]="thinking()"
+    (checkedChange)="setThinking($event)"
+    [description]="thinkingDescription()"
+  >
+    Thinking
+  </puzzle-switch>
+  @if (thinking() || hasThoughts()) {
+    <button type="button" (click)="keep.emit()" [disabled]="!hasThoughts()">Keep</button>
+    <button type="button" (click)="discard.emit()" [disabled]="!hasThoughts()">Discard</button>
+  }
+</div>

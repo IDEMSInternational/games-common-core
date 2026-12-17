@@ -35,6 +35,9 @@ The games are educational phone apps (Angular + Capacitor) built from
     square under a position (`squareAt`), and turning a screen position
     into a board position (`screenToBoard`); every game uses these rather
     than its own
+  - `thoughts.ts`: working a puzzle out on the board: Thinking (a
+    hypothesis, whose tentative entries count like any other until kept
+    or discarded) and Possibilities (small numbers noted in a square)
 - `src/container/`: the Angular frame every game sits in:
   - `puzzle-screens.ts`: which screen shows (home, a daily puzzle, free
     play, Challenges, Beat the clock, timed play, the ladder, the records
@@ -92,6 +95,8 @@ The games are educational phone apps (Angular + Capacitor) built from
   - `puzzle-notice/`: the welcome notice with the terms and privacy policy
   - `puzzle-switch/`: an on/off switch for game modes and settings
     under the board (e.g. Slanted's Thinking, Rectangles' Lock)
+  - `puzzle-thinking/`: the Thinking switch with its Keep and Discard,
+    and in games with numbers the Possibilities switch (at most one on)
   - `*.spec.ts`: the tests of these screens, next to the code they test,
     run by every game (see below)
   - `testing/`: for those tests only: a stand-in game ("Sample": fill in
@@ -108,6 +113,10 @@ The games are educational phone apps (Angular + Capacitor) built from
     (`<g boardFinger>`, `<g boardLabel>`): the tutorial's finger, tapping
     or showing a drag or swipe (the same speed in every game), and the
     pill-shaped labels placed by `board-label.ts`
+  - `board-palette.ts`: a row of choices under a game's board
+    (`<g boardPalette>`), e.g. Unruly's colours or Towers' heights
+  - `board-notes.ts`: where a square's possibilities and hypothesis entry
+    go (drawn with `.board-possibility` and `.board-hypothesis`)
   - `board-label.ts`, `first-run.ts`, `stored-setting.ts`: label
     placement, "tutorial seen" memory, settings remembered on the device
 - `assets/app/`: source images for the app icon and Android's launch
